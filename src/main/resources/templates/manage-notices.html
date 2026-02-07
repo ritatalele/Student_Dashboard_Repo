@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<title>Notice Management</title>
+
+<link rel="stylesheet"
+ href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+
+<style>
+.sidebar {
+    width: 230px;
+    background: #0f172a;
+    height: 100vh;
+    position: fixed;
+    color: white;
+}
+
+.sidebar a {
+    display: block;
+    color: #cbd5e1;
+    padding: 12px;
+    text-decoration: none;
+}
+
+.sidebar a:hover {
+    background: #1e293b;
+    color: white;
+}
+
+.content {
+    margin-left: 240px;
+    padding: 20px;
+    background: #f1f5f9;
+    min-height: 100vh;
+}
+</style>
+
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+<h4 class="text-center p-2">ADMIN</h4>
+
+<a href="/admin/dashboard">📊 Dashboard</a>
+<!--  <a href="/admin/students">👨‍🎓 Students</a>
+<a href="/admin/faculty">👩‍🏫 Faculty</a>
+<a href="/admin/exams">📘 Exams</a>
+<a href="/admin/notices">📢 Notices</a>-->
+<a href="/logout" class="text-danger">🚪 Logout</a>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="content">
+
+<h3>Notices Management</h3>
+
+<!-- 🔹 ACTION BAR -->
+<div class="d-flex justify-content-between mb-3">
+
+    <a href="/admin/notice/add" class="btn btn-primary">
+        ➕ Add Notice
+    </a>
+
+    <!-- SEARCH -->
+    <form action="/admin/notices/search" method="get" class="d-flex gap-2">
+
+        <input type="text" name="title"
+               placeholder="Search title"
+               class="form-control"/>
+
+        <input type="date" name="date"
+               class="form-control"/>
+
+        <button class="btn btn-success">Search</button>
+
+    </form>
+
+</div>
+
+<table class="table table-bordered mt-3">
+
+<thead class="table-dark">
+<tr>
+<th>ID</th>
+<th>Title</th>
+<th>Description</th>
+<th>Created By</th>
+<th>Date</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody>
+
+<tr th:if="${#lists.isEmpty(notices)}">
+<td colspan="6" class="text-center text-danger">
+No notices available
+</td>
+</tr>
+
+<tr th:each="n : ${notices}">
+
+<td th:text="${n.noticeId}"></td>
+
+<td th:text="${n.title}"></td>
+
+<td th:text="${n.description}"></td>
+
+<td th:text="${n.createdBy}"></td>
+
+<!-- ✅ FORMAT DATE -->
+<td th:text="${#temporals.format(n.createdAt, 'dd-MM-yyyy HH:mm')}"></td>
+
+<td>
+
+<a th:href="@{'/admin/notice/edit/' + ${n.noticeId}}"
+ class="btn btn-sm btn-warning">
+Edit
+</a>
+
+<a th:href="@{'/admin/notice/delete/' + ${n.noticeId}}"
+ class="btn btn-sm btn-danger"
+ onclick="return confirm('Are you sure to delete?')">
+Delete
+</a>
+
+</td>
+
+</tr>
+
+</tbody>
+</table>
+
+</div>
+
+</body>
+</html>

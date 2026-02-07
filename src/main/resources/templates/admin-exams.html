@@ -1,0 +1,19 @@
+<div th:each="exam : ${exams}" class="border p-2 mb-2">
+
+<b th:text="${exam.examName}"></b>
+<span th:if="${exam.active}" class="badge bg-success">Active</span>
+<span th:if="${!exam.active}" class="badge bg-secondary">Inactive</span>
+
+<a th:href="@{'/admin/exams/enable/' + ${exam.examId}}"
+   class="btn btn-success">
+   Enable
+</a>
+
+
+<a th:if="${exam.active}"
+   th:href="@{/admin/exam/disable/{id}(id=${exam.examId})}"
+   class="btn btn-sm btn-danger">
+Disable
+</a>
+
+</div>

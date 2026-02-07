@@ -1,0 +1,41 @@
+<h3 th:text="${exam.examName}"></h3>
+<p><b>Subject:</b> <span th:text="${exam.subject}"></span></p>
+
+<form th:action="@{/student/exam/submit}" method="post">
+
+<input type="hidden" name="examId" th:value="${exam.examId}" />
+
+<div th:each="q : ${questions}" class="mb-3">
+
+    <p><b th:text="${q.questionText}"></b></p>
+
+    <label>
+        <input type="radio"
+               th:name="'q_' + ${q.questionId}"
+               value="A" /> <span th:text="${q.optionA}"></span>
+    </label><br/>
+
+    <label>
+        <input type="radio"
+               th:name="'q_' + ${q.questionId}"
+               value="B" /> <span th:text="${q.optionB}"></span>
+    </label><br/>
+
+    <label>
+        <input type="radio"
+               th:name="'q_' + ${q.questionId}"
+               value="C" /> <span th:text="${q.optionC}"></span>
+    </label><br/>
+
+    <label>
+        <input type="radio"
+               th:name="'q_' + ${q.questionId}"
+               value="D" /> <span th:text="${q.optionD}"></span>
+    </label>
+</div>
+
+<button type="submit" class="btn btn-primary">
+    Submit Exam
+</button>
+
+</form>

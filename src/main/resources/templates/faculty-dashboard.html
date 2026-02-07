@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<title>Faculty Dashboard</title>
+
+<link rel="stylesheet"
+ href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+
+<style>
+body {
+    background: #f1f5f9;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 220px;
+    background: #1e293b;
+    height: 100vh;
+    position: fixed;
+    color: white;
+}
+.sidebar a {
+    display: block;
+    padding: 12px 16px;
+    color: #cbd5e1;
+    text-decoration: none;
+}
+.sidebar a:hover {
+    background: #334155;
+    color: white;
+}
+
+/* CONTENT */
+.content {
+    margin-left: 220px;
+    padding: 24px;
+}
+
+/* CARDS */
+.card {
+    border-radius: 14px;
+}
+
+/* CALENDAR */
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 10px;
+}
+
+.day-name {
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: #64748b;
+}
+
+.day {
+    height: 42px;
+    border-radius: 10px;
+    background: #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: 0.2s;
+    font-size: 14px;
+}
+
+.day:hover {
+    background: #bae6fd;
+}
+
+.day.has-event {
+    background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+    color: white;
+    font-weight: 600;
+}
+
+.day.today {
+    background: #22c55e;
+    color: white;
+    font-weight: 700;
+    transform: scale(1.05);
+}
+
+
+/* EVENTS */
+.event-badge {
+    font-size: 10px;
+    padding: 4px 6px;
+    border-radius: 6px;
+    margin-top: 4px;
+    background: #3b82f6;
+    color: white;
+    text-align: center;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+    .sidebar {
+        position: static;
+        width: 100%;
+        height: auto;
+    }
+
+    .content {
+        margin-left: 0;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <h4 class="text-center py-3">FACULTY</h4>
+    <a href="/faculty/dashboard">🏠 Dashboard</a>
+    <a href="/faculty/students">🏠 Students</a>
+    <a href="/faculty/exams/add">➕ Create Exam</a>
+    <a href="/faculty/results">📑 Results</a>
+    <a href="/faculty/questions">💬 Student Questions
+    <span class="badge bg-danger" th:text="${pendingCount}"></span>
+    </a>
+    
+    <a href="/logout" class="text-danger">🚪 Logout</a>
+</div>
+
+<!-- CONTENT -->
+<div class="content">
+
+<h3 class="mb-4">
+    Welcome, <b th:text="${facultyName}"></b> 👩‍🏫
+</h3>
+
+<div class="row g-4">
+
+    <!-- LEFT SIDE -->
+    <div class="col-lg-8">
+
+        <!-- STATS -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-6">
+                <div class="card shadow bg-primary text-white text-center p-4">
+                    <h5>Students</h5>
+                    <h2 th:text="${totalStudents}"></h2>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card shadow bg-success text-white text-center p-4">
+                    <h5>Total Exams Created</h5>
+                    <h2 th:text="${examCount}"></h2>
+                </div>
+            </div>
+        </div>
+
+        <!-- EXAMS TABLE -->
+        <div class="card shadow">
+            <div class="card-header">
+                <h5 class="mb-0">📝 Available Exams</h5>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-bordered mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Exam Name</th>
+                            <th>Subject</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr th:if="${#lists.isEmpty(exams)}">
+                            <td colspan="4" class="text-center py-3">
+                                No exams created yet
+                            </td>
+                        </tr>
+
+                        <tr th:each="e : ${exams}">
+                            <td th:text="${e.examName}"></td>
+                            <td th:text="${e.subject}"></td>
+                            <td>
+                                <span th:if="${e.active}" class="badge bg-success">Active</span>
+                                <span th:unless="${e.active}" class="badge bg-warning">Locked</span>
+                            </td>
+                            <td>
+                                <a th:href="@{'/faculty/questions/add/' + ${e.examId}}"
+                                   class="btn btn-sm btn-primary">
+                                    ➕ Add Questions
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- RIGHT SIDE CALENDAR -->
+    <div class="col-lg-4">
+        <div class="card shadow">
+            <div class="card-header">
+                <h5 class="mb-0">📅 Calendar</h5>
+            </div>
+
+            <div class="card-body">
+                <div class="calendar-grid">
+
+                    <div class="day-name">Sun</div>
+                    <div class="day-name">Mon</div>
+                    <div class="day-name">Tue</div>
+                    <div class="day-name">Wed</div>
+                    <div class="day-name">Thu</div>
+                    <div class="day-name">Fri</div>
+                    <div class="day-name">Sat</div>
+
+                    <div th:each="day : ${#numbers.sequence(1, daysInMonth)}" class="day" th:classappend="${day == todayDay} ? 'today' : ''">
+
+    <div class="date-number" th:text="${day}"></div>
+
+    <!-- EVENTS -->
+    <div th:if="${calendarEventMap[day] != null}"
+         th:each="ev : ${calendarEventMap[day]}"
+         class="event-badge"
+         th:text="${ev.title}"
+         th:data-title="${ev.title}"
+         th:data-type="${ev.type}"
+         th:data-date="${#temporals.format(ev.eventDate, 'dd MMM yyyy')}"
+         onclick="openCalendarEvent(this)">
+    </div>
+
+</div>
+
+
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+</div>
+<!-- 📅 DAY DETAILS MODAL -->
+<div class="modal fade" id="dayModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalDateTitle"></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        <div id="modalEvents">
+          <p class="text-muted">No events on this day</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+<div class="modal fade" id="calendarModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content p-3">
+
+      <div class="modal-header">
+        <h5 id="eventTitle"></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        <p id="eventType" class="text-muted"></p>
+        <small id="eventDate" class="text-secondary"></small>
+      </div>
+
+    </div>
+  </div>
+</div>
+<script>
+function openCalendarEvent(el) {
+    document.getElementById("eventTitle").innerText = el.dataset.title;
+    document.getElementById("eventType").innerText = el.dataset.type;
+    document.getElementById("eventDate").innerText = el.dataset.date;
+
+    const modal = new bootstrap.Modal(
+        document.getElementById("calendarModal")
+    );
+    modal.show();
+}
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

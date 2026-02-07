@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<title>Admin Dashboard</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link rel="stylesheet"
+ href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+
+<style>
+
+/* ================= TOP HEADER ================= */
+
+.top-header {
+    position: fixed;
+    top: 0;
+    left: 230px; /* width of sidebar */
+    right: 0;
+    height: 64px;
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    z-index: 1000;
+}
+
+/* LEFT */
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.logo {
+    height: 40px;
+}
+
+.brand-text {
+    font-weight: 600;
+    font-size: 16px;
+    color: #1e293b;
+}
+
+/* CENTER */
+.header-center {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+}
+
+
+/* RIGHT */
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.icon {
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.profile {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+
+.profile img {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 230px;
+    background: #0f172a;
+    height: 100vh;
+    position: fixed;
+    color: white;
+}
+
+.sidebar h4 {
+    text-align: center;
+    padding: 15px;
+}
+
+.sidebar a {
+    display: block;
+    color: #cbd5e1;
+    padding: 12px;
+    text-decoration: none;
+}
+
+.sidebar a:hover {
+    background: #1e293b;
+    color: white;
+}
+
+/* CONTENT */
+.content {
+    margin-left: 240px;
+    padding: 20px;
+    background: #f1f5f9;
+    min-height: 100vh;
+}
+
+/* TOP BAR */
+.topbar {
+    background: white;
+    padding: 10px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+}
+
+/* CARDS */
+.dash-card {
+    border-radius: 10px;
+    padding: 20px;
+    color: white;
+    text-align: center;
+}
+
+.dash-card h3 {
+    font-size: 32px;
+    margin-top: 10px;
+}
+
+.blue { background: #3b82f6; }
+.green { background: #22c55e; }
+.orange { background: #f97316; }
+.purple { background: #8b5cf6; }
+
+.notice-box {
+    background: white;
+    padding: 10px;
+    border-radius: 8px;
+}
+/* GENDER CHART */
+.gender-chart-wrapper {
+    position: relative;
+    width: 220px;
+    height: 220px;
+    margin: auto;
+}
+
+.gender-chart-wrapper canvas {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+.chart-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 80px;
+    height: 80px;
+    background: #f8fafc;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+}
+/* REAL TIME CALENDAR */
+.calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.calendar-header button {
+    background: #3b82f6;
+    color: white;
+    border: none;
+    padding: 4px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.calendar-header button:hover {
+    background: #2563eb;
+}
+
+.calendar-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: center;
+}
+
+.calendar-table th {
+    background: #e2e8f0;
+    padding: 8px;
+}
+
+.calendar-table td {
+    padding: 10px;
+    border-radius: 6px;
+}
+
+.calendar-table td:hover {
+    background: #e0edff;
+}
+
+.calendar-table .today {
+    background: #22c55e;
+    color: white;
+    font-weight: bold;
+}
+
+.content {
+    margin-top: 80px;   /* header height + spacing */
+}
+.notification-wrapper {
+    position: relative;
+}
+
+.notification-box {
+    position: absolute;
+    right: 0;
+    top: 50px;
+    width: 320px;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    z-index: 2000;
+}
+
+.notification-item {
+    padding: 10px 14px;
+    border-bottom: 1px solid #e5e7eb;
+    cursor: pointer;
+}
+
+.notification-item:hover {
+    background: #f1f5f9;
+}
+
+.notification-item.unread {
+    background: #eef2ff;
+    font-weight: 500;
+}
+.icon {
+    font-size: 20px;
+    cursor: pointer;
+    user-select: none;
+    padding: 6px 10px;
+    border-radius: 8px;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.icon:hover {
+    background: #e2e8f0;
+    transform: scale(1.1);
+}
+/* ===== DARK MODE ===== */
+body.dark {
+    background: #020617;
+}
+
+body.dark .content {
+    background: #020617;
+}
+
+body.dark .sidebar {
+    background: #020617;
+}
+
+body.dark .topbar,
+body.dark .dash-card,
+body.dark .notice-box {
+    background: #020617;
+    color: #e5e7eb;
+}
+
+body.dark .sidebar a {
+    color: #cbd5e1;
+}
+
+body.dark .sidebar a:hover {
+    background: #1e293b;
+}
+
+body.dark .calendar-table th {
+    background: #1e293b;
+    color: #e5e7eb;
+}
+
+body.dark .calendar-table td:hover {
+    background: #1e293b;
+}
+
+</style>
+
+</head>
+
+<body>
+<!-- TOP HEADER -->
+<div class="top-header">
+
+    <!-- LEFT: LOGO -->
+    <div class="header-left">
+        <img src="/images/cdac-logo.jpeg" alt="CDAC Logo" class="logo">
+        <span class="brand-text">CDAC Student Dashboard</span>
+    </div>
+
+    <!-- RIGHT: ACTIONS -->
+    <div class="header-right">
+
+        <div class="d-flex align-items-center gap-3">
+
+    <!-- Dark Mode Toggle -->
+    <div class="icon" id="themeToggle" title="Toggle Dark Mode">
+        🌙
+    </div>
+</div>
+
+        <div class="notification-wrapper">
+
+    <button class="btn position-relative" onclick="toggleNotifications()"> 🔔
+        <span class="badge bg-danger position-absolute top-0 start-100 translate-middle"
+              th:if="${notificationCount > 0}"
+              th:text="${notificationCount}">
+        </span>
+    </button>
+
+    <!-- DROPDOWN -->
+    <div id="notificationBox" class="notification-box d-none">
+
+        <h6 class="px-3 py-2 border-bottom">Notifications</h6>
+
+        <div th:if="${#lists.isEmpty(notifications)}" class="p-3 text-muted">
+            No notifications
+        </div>
+
+        <div th:each="n : ${notifications}" class="notification-item"
+             th:classappend="${!n.read} ? 'unread' : ''"
+             th:onclick="|markAsRead(${n.notificationId})|">
+
+            <strong th:text="${n.senderName}"></strong>
+            <div th:text="${n.message}"></div>
+
+            <small class="text-muted" th:text="${#temporals.format(n.createdAt,'dd MMM yyyy HH:mm')}">
+            </small>
+        </div>
+
+    </div>
+
+</div>
+
+        <div class="profile">
+            <img src="/images/avatar.jpeg" alt="Admin" />
+            <span th:text="${adminName}">Admin</span>
+        </div>
+    </div>
+
+</div>
+
+<!-- LEFT SIDEBAR -->
+<div class="sidebar">
+
+<h4>ADMIN</h4>
+
+<a href="/admin/dashboard">📊 Dashboard</a>
+
+<a href="/admin/students">👨‍🎓 Students</a>
+
+<a href="/admin/faculty">👩‍🏫 Faculty</a>
+
+<a href="/admin/exams">📘 Exams</a>
+
+<a href="/admin/results">📈 Results</a>
+
+<a href="/admin/notices">📢 Notices</a>
+<a href="/admin/settings">⚙ Settings</a>
+<a href="/admin/recent-students">🕒 Recent Logins</a>
+
+
+<a href="/logout" class="text-danger">🚪 Logout</a>
+
+</div>
+
+<div class="content">
+
+<div class="topbar">
+Welcome,
+<b><span th:text="${adminName}"></span></b>
+</div>
+
+<!-- DASHBOARD CARDS -->
+<div class="row mb-3">
+
+<div class="col-md-3">
+<div class="dash-card blue">
+<h5>Students</h5>
+
+<!-- 🔥 MAIN FIX -->
+<h3>[[${studentsCount}]]</h3>
+
+</div>
+</div>
+
+<div class="col-md-3">
+<div class="dash-card green">
+<h5>Faculty</h5>
+
+<h3>[[${facultyCount}]]</h3>
+
+</div>
+</div>
+
+<div class="col-md-3">
+<div class="dash-card orange">
+<h5>Exams</h5>
+
+<h3>[[${examsCount}]]</h3>
+
+</div>
+</div>
+
+<div class="col-md-3">
+<div class="dash-card purple">
+<h5>Results</h5>
+
+<h3>[[${resultsCount}]]</h3>
+
+</div>
+</div>
+
+</div>
+<!-- GENDER DEMOGRAPHICS -->
+<!-- CHART + CALENDAR ROW -->
+<div class="row mb-4">
+
+  <!-- LEFT: DONUT CHART -->
+  <div class="col-md-6">
+    <div class="notice-box text-center h-100">
+      <h5 class="mb-3">Student Demographics</h5>
+
+      <div class="gender-chart-wrapper">
+        <canvas id="genderChart"></canvas>
+        <div class="chart-center">👦👧</div>
+      </div>
+
+      <div class="mt-3 d-flex justify-content-around">
+        <span class="text-primary">Boys: <b>[[${male}]]</b></span>
+        <span class="text-danger">Girls: <b>[[${female}]]</b></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: CALENDAR -->
+  <!-- REAL TIME CALENDAR -->
+<!-- RIGHT: CALENDAR -->
+<div class="col-md-6">
+  <div class="notice-box h-100">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+  <h5 class="mb-0">Calendar</h5>
+
+  <a href="/admin/calendar/add" class="btn btn-sm btn-primary">
+    ➕ Add Event
+  </a>
+</div>
+
+
+    <div class="calendar">
+
+      <div class="calendar-header">
+        <button type="button" onclick="prevMonth()">◀</button>
+        <h6 id="calendar-title"></h6>
+        <button type="button" onclick="nextMonth()">▶</button>
+      </div>
+
+      <table class="calendar-table">
+        <thead>
+          <tr>
+            <th>Sun</th>
+            <th>Mon</th>
+            <th>Tue</th>
+            <th>Wed</th>
+            <th>Thu</th>
+            <th>Fri</th>
+            <th>Sat</th>
+          </tr>
+        </thead>
+
+        <tbody id="calendar-body">
+          <!-- JS will generate dates -->
+        </tbody>
+      </table>
+
+    </div>
+
+  </div>
+</div>
+
+
+
+</div>
+
+
+
+<!-- NOTICES -->
+<div class="notice-box">
+
+<h5>Recent Notices</h5>
+
+<div th:if="${#lists.isEmpty(notices)}">
+No notices available
+</div>
+
+<div th:each="n : ${notices}" class="border p-2 mb-2">
+
+<b th:text="${n.title}"></b>
+
+<p th:text="${n.description}"></p>
+
+<a th:href="@{'/admin/notice/delete/' + ${n.noticeId}}"
+ class="btn btn-sm btn-danger">
+Delete
+</a>
+
+</div>
+
+</div>
+
+</div>
+<h2>Welcome Admin 👑</h2>
+<p>You are logged in as ADMIN</p>
+<a href="/logout">Logout</a>
+
+
+<!-- th:inline="javascript" allows Thymeleaf variables inside JS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script th:inline="javascript">
+
+/*<![CDATA[*/
+
+var male = /*[[${male}]]*/ 0;
+var female = /*[[${female}]]*/ 0;
+
+
+const ctx = document.getElementById("genderChart").getContext("2d");
+
+// Boys gradient
+const maleGradient = ctx.createLinearGradient(0, 0, 0, 200);
+maleGradient.addColorStop(0, "#60a5fa");
+maleGradient.addColorStop(1, "#2563eb");
+
+// Girls gradient
+const femaleGradient = ctx.createLinearGradient(0, 0, 0, 200);
+femaleGradient.addColorStop(1, "#ec4899");
+femaleGradient.addColorStop(0, "#f472b6");
+
+
+// Doughnut chart = circular with hole in middle
+new Chart(ctx, {
+    type: "doughnut",
+    data: {
+        labels: ["Boys", "Girls"],
+        datasets: [{
+            data: [male, female],
+            backgroundColor: [maleGradient, femaleGradient],
+            borderWidth: 2,
+            hoverOffset: 8
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: "60%",
+        plugins: {
+            legend: { display: false }
+        }
+    }
+});
+
+
+/*]]>*/
+</script>
+<script>
+let currentDate = new Date();
+
+function renderCalendar() {
+    const year = currentDate.getFullYear();
+    const month = currentDate.getMonth();
+
+    const firstDay = new Date(year, month, 1).getDay();
+    const lastDate = new Date(year, month + 1, 0).getDate();
+    const today = new Date();
+
+    const title = document.getElementById("calendar-title");
+    const body = document.getElementById("calendar-body");
+
+    if (!title || !body) return;
+
+    title.innerText =
+        currentDate.toLocaleString("default", { month: "long" }) + " " + year;
+
+    body.innerHTML = "";
+
+    let date = 1;
+
+    for (let i = 0; i < 6; i++) {
+        let row = document.createElement("tr");
+
+        for (let j = 0; j < 7; j++) {
+            let cell = document.createElement("td");
+
+            if (i === 0 && j < firstDay) {
+                cell.innerHTML = "";
+            } else if (date > lastDate) {
+                cell.innerHTML = "";
+            } else {
+            	cell.innerHTML = `<div>${date}</div>`;
+
+            	const fullDate =
+            	    year + "-" +
+            	    String(month + 1).padStart(2, "0") + "-" +
+            	    String(date).padStart(2, "0");
+
+            	events.forEach(ev => {
+            	    if (ev.date === fullDate) {
+            	        const badge = document.createElement("div");
+            	        badge.innerText = ev.title;
+            	        badge.style.fontSize = "10px";
+            	        badge.style.marginTop = "4px";
+            	        badge.style.padding = "2px";
+            	        badge.style.borderRadius = "4px";
+            	        badge.style.color = "white";
+
+            	        // color by type
+            	        if (ev.type === "EXAM") badge.style.background = "#f97316";
+            	        else if (ev.type === "RESULT") badge.style.background = "#8b5cf6";
+            	        else if (ev.type === "HOLIDAY") badge.style.background = "#22c55e";
+            	        else badge.style.background = "#3b82f6";
+
+            	        cell.appendChild(badge);
+            	    }
+            	});
+
+
+                // Highlight today
+                if (
+                    date === today.getDate() &&
+                    month === today.getMonth() &&
+                    year === today.getFullYear()
+                ) {
+                    cell.classList.add("today");
+                }
+
+                date++;
+            }
+
+            row.appendChild(cell);
+        }
+
+        body.appendChild(row);
+    }
+}
+
+function prevMonth() {
+    currentDate.setMonth(currentDate.getMonth() - 1);
+    renderCalendar();
+}
+
+function nextMonth() {
+    currentDate.setMonth(currentDate.getMonth() + 1);
+    renderCalendar();
+}
+
+document.addEventListener("DOMContentLoaded", renderCalendar);
+</script>
+
+
+<!--  This converts DB events → JavaScript array-->
+<script th:inline="javascript">
+/*<![CDATA[*/
+var events = /*[[${calendarEvents}]]*/ [];
+/*]]>*/
+</script>
+<script>
+function toggleNotifications() {
+    document.getElementById("notificationBox")
+            .classList.toggle("d-none");
+}
+</script>
+<script>
+function toggleNotifications() {
+    document.getElementById("notificationBox")
+        .classList.toggle("d-none");
+}
+</script>
+<script>
+function markAsRead(id) {
+
+    fetch(`/admin/notification/read/${id}`, {
+        method: "POST"
+    })
+    .then(() => {
+        location.reload(); // refresh count + UI
+    });
+}
+</script>
+<script>
+const toggle = document.getElementById("themeToggle");
+
+// Load saved preference
+if (localStorage.getItem("theme") === "dark") {
+    document.body.classList.add("dark");
+    toggle.textContent = "☀️";
+}
+
+toggle.addEventListener("click", () => {
+    document.body.classList.toggle("dark");
+
+    if (document.body.classList.contains("dark")) {
+        toggle.textContent = "☀️";
+        localStorage.setItem("theme", "dark");
+    } else {
+        toggle.textContent = "🌙";
+        localStorage.setItem("theme", "light");
+    }
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Exam</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- BOOTSTRAP -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+        body {
+            background: #f1f5f9;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        .exam-card {
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.12);
+        }
+
+        .question-card {
+            border-radius: 12px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+        }
+
+        .option {
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 10px 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .option:hover {
+            background: #f1f5f9;
+        }
+
+        .option input {
+            margin-right: 8px;
+        }
+
+        .submit-bar {
+            position: sticky;
+            bottom: 0;
+            background: white;
+            padding: 15px;
+            border-top: 1px solid #e2e8f0;
+        }
+        .back-btn {
+    position: absolute;
+    top: 10px;
+    left: 10px;        /* 🔥 left corner */
+    padding: 2px 8px;
+    font-size: 12px;
+    line-height: 1.4;
+}
+        
+    </style>
+</head>
+
+<body th:attr="data-duration=${exam.duration * 60}">
+
+
+<div class="container py-4">
+
+    <!-- EXAM HEADER -->
+    
+    <div class="card exam-card mb-4">
+    
+        <div class="d-flex justify-content-between align-items-center">
+    <div>
+        <h3 th:text="${exam.examName}"></h3>
+        <p class="text-muted mb-0">
+            Subject: <b th:text="${exam.subject}"></b>
+        </p>
+    </div>
+
+    <!-- ⏱ TIMER -->
+    <div class="text-end">
+        <span class="badge bg-danger fs-6 px-3 py-2">
+            ⏱ <span id="timer">00:00</span>
+        </span>
+    </div>
+</div>
+
+    </div>
+
+    <!-- EXAM FORM -->
+    <form id="examForm" th:action="@{/student/submit}" method="post">
+
+        <input type="hidden" name="examId" th:value="${exam.examId}" />
+
+        <!-- QUESTIONS -->
+        <div th:each="q, stat : ${questions}" class="mb-4">
+
+            <div class="question-card p-3">
+                <p class="fw-semibold mb-3">
+                    <span class="badge bg-primary me-2"
+                          th:text="${stat.count}"></span>
+                    <span th:text="${q.questionText}"></span>
+                </p>
+
+                <label class="option d-block mb-2">
+                    <input type="radio"
+                           th:name="'q_' + ${q.questionId}"
+                           value="A">
+                    <span th:text="${q.optionA}"></span>
+                </label>
+
+                <label class="option d-block mb-2">
+                    <input type="radio"
+                           th:name="'q_' + ${q.questionId}"
+                           value="B">
+                    <span th:text="${q.optionB}"></span>
+                </label>
+
+                <label class="option d-block mb-2">
+                    <input type="radio"
+                           th:name="'q_' + ${q.questionId}"
+                           value="C">
+                    <span th:text="${q.optionC}"></span>
+                </label>
+
+                <label class="option d-block">
+                    <input type="radio"
+                           th:name="'q_' + ${q.questionId}"
+                           value="D">
+                    <span th:text="${q.optionD}"></span>
+                </label>
+            </div>
+
+        </div>
+
+        <!-- SUBMIT BAR -->
+        <div class="submit-bar text-center">
+            <button type="submit" class="btn btn-primary px-5">
+                ✅ Submit Exam
+            </button>
+        </div>
+
+    </form>
+
+</div>
+<script>
+    const durationAttr = document.body.getAttribute("data-duration");
+
+    let remainingSeconds = parseInt(durationAttr);
+
+    // SAFETY CHECK (VERY IMPORTANT)
+    if (isNaN(remainingSeconds)) {
+        console.error("❌ Exam duration missing!");
+        remainingSeconds = 0;
+    }
+
+    const timerEl = document.getElementById("timer");
+    const form = document.getElementById("examForm");
+
+    function formatTime(sec) {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return String(m).padStart(2, '0') + ":" + String(s).padStart(2, '0');
+    }
+
+    timerEl.textContent = formatTime(remainingSeconds);
+
+    const countdown = setInterval(() => {
+        remainingSeconds--;
+        timerEl.textContent = formatTime(remainingSeconds);
+
+        if (remainingSeconds === 60) {
+            alert("⏳ 1 minute left!");
+        }
+
+        if (remainingSeconds <= 0) {
+            clearInterval(countdown);
+            alert("⏰ Time up! Submitting exam.");
+            form.submit();
+        }
+    }, 1000);
+</script>
+
+
+<script>
+    //Prevent accidental refresh / back
+    window.onbeforeunload = function () {
+        return "Your exam is in progress. Leaving will submit the exam.";
+    };
+</script>
+
+
+</body>
+</html>

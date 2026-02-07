@@ -1,0 +1,1120 @@
+1.
+Q1. Process Management
+Write a C program using fork() system call to demonstrate parent and child process
+creation. The parent process should wait for the child to complete before terminating.
+#include <stdio.h>
+#include <unistd.h>
+#include <sys/types.h>
+#include <sys/wait.h>
+
+int main()
+{
+    pid_t pid;
+
+    // Create child process
+    pid = fork();
+
+    if (pid < 0)
+    {
+        // Fork failed
+        printf("Fork failed\n");
+        return 1;
+    }
+    else if (pid == 0)
+    {
+        // Child Process
+        printf("Child Process Executing\n");
+        printf("Child PID: %d\n", getpid());
+        printf("Parent PID: %d\n", getppid());
+
+        // Child task
+        printf("Child process completed\n");
+    }
+    else
+    {
+        // Parent Process
+        printf("Parent Process Executing\n");
+        printf("Parent PID: %d\n", getpid());
+
+        // Parent waits for child to finish
+        wait(NULL);
+
+        printf("Child has terminated. Parent exiting\n");
+    }
+
+    return 0;
+}
+
+
+
+
+
+
+
+2.
+CPU Scheduling
+Write a C program to implement Round Robin CPU Scheduling.
+Take process burst times and time quantum as input and calculate waiting time and
+turnaround time.
+
+#include <stdio.h>
+
+int main()
+{
+    int n, timeQuantum;
+    int burst[20], remaining[20];
+    int waiting[20], turnaround[20];
+    int time = 0, completed = 0;
+    int i;
+
+    printf("Enter number of processes: ");
+    scanf("%d", &n);
+
+    printf("Enter burst time of processes:\n");
+    for(i = 0; i < n; i++)
+    {
+        printf("P%d: ", i+1);
+        scanf("%d", &burst[i]);
+        remaining[i] = burst[i];
+    }
+
+    printf("Enter Time Quantum: ");
+    scanf("%d", &timeQuantum);
+
+    while(completed < n)
+    {
+        for(i = 0; i < n; i++)
+        {
+            if(remaining[i] > 0)
+            {
+                if(remaining[i] > timeQuantum)
+                {
+                    time += timeQuantum;
+                    remaining[i] -= timeQuantum;
+                }
+                else
+                {
+                    time += remaining[i];
+                    waiting[i] = time - burst[i];
+                    remaining[i] = 0;
+                    completed++;
+                }
+            }
+        }
+    }
+
+    // Calculate Turnaround Time
+    for(i = 0; i < n; i++)
+    {
+        turnaround[i] = burst[i] + waiting[i];
+    }
+
+    // Display Result
+    float totalWT = 0, totalTAT = 0;
+
+    printf("\nProcess\tBurst\tWaiting\tTurnaround\n");
+    for(i = 0; i < n; i++)
+    {
+        printf("P%d\t%d\t%d\t%d\n", 
+               i+1, burst[i], waiting[i], turnaround[i]);
+
+        totalWT += waiting[i];
+        totalTAT += turnaround[i];
+    }
+
+    printf("\nAverage Waiting Time = %.2f", totalWT/n);
+    printf("\nAverage Turnaround Time = %.2f\n", totalTAT/n);
+
+    return 0;
+}
+
+
+
+
+
+3.
+Inter-Process Communication
+Write a C program using pipes to send a string from parent process to child process and
+display it in the child.
+
+
+#include <stdio.h>
+#include <unistd.h>
+#include <string.h>
+#include <sys/types.h>
+
+int main()
+{
+    int fd[2];          // File descriptors for pipe
+    pid_t pid;
+    char writeMsg[] = "Hello from Parent Process";
+    char readMsg[50];
+
+    // Create pipe
+    if (pipe(fd) == -1)
+    {
+        printf("Pipe creation failed\n");
+        return 1;
+    }
+
+    // Create child process
+    pid = fork();
+
+    if (pid < 0)
+    {
+        printf("Fork failed\n");
+        return 1;
+    }
+
+    // Child Process   Read from pipe
+    else if (pid == 0)
+    {
+        close(fd[1]);   // Close write end
+
+        read(fd[0], readMsg, sizeof(readMsg));
+        printf("Child received message: %s\n", readMsg);
+
+        close(fd[0]);   // Close read end
+    }
+
+    // Parent Process   Write to pipe
+    else
+    {
+        close(fd[0]);   // Close read end
+
+        write(fd[1], writeMsg, strlen(writeMsg) + 1);
+        printf("Parent sent message\n");
+
+        close(fd[1]);   // Close write end
+    }
+
+    return 0;
+}
+
+
+
+
+
+4.Deadlock Avoidance
+Write a program to implement Banker s Algorithm for deadlock avoidance. Display
+whether the system is in a safe state.
+
+#include <stdio.h>
+
+int main()
+{
+    int n, m, i, j, k;
+
+    printf("Enter number of processes: ");
+    scanf("%d", &n);
+
+    printf("Enter number of resources: ");
+    scanf("%d", &m);
+
+    int allocation[n][m], max[n][m], need[n][m];
+    int available[m];
+    int finish[n], safeSeq[n];
+
+    printf("Enter Allocation Matrix:\n");
+    for(i = 0; i < n; i++)
+        for(j = 0; j < m; j++)
+            scanf("%d", &allocation[i][j]);
+
+    printf("Enter Max Matrix:\n");
+    for(i = 0; i < n; i++)
+        for(j = 0; j < m; j++)
+            scanf("%d", &max[i][j]);
+
+    printf("Enter Available Resources:\n");
+    for(i = 0; i < m; i++)
+        scanf("%d", &available[i]);
+
+    // Calculate Need Matrix
+    for(i = 0; i < n; i++)
+        for(j = 0; j < m; j++)
+            need[i][j] = max[i][j] - allocation[i][j];
+
+    for(i = 0; i < n; i++)
+        finish[i] = 0;
+
+    int count = 0;
+
+    // Banker's Algorithm
+    while(count < n)
+    {
+        int found = 0;
+
+        for(i = 0; i < n; i++)
+        {
+            if(finish[i] == 0)
+            {
+                int flag = 1;
+
+                for(j = 0; j < m; j++)
+                {
+                    if(need[i][j] > available[j])
+                    {
+                        flag = 0;
+                        break;
+                    }
+                }
+
+                if(flag == 1)
+                {
+                    for(k = 0; k < m; k++)
+                        available[k] += allocation[i][k];
+
+                    safeSeq[count++] = i;
+                    finish[i] = 1;
+                    found = 1;
+                }
+            }
+        }
+
+        if(found == 0)
+        {
+            printf("\nSystem is NOT in Safe State\n");
+            return 0;
+        }
+    }
+
+    printf("\nSystem is in SAFE State\nSafe Sequence: ");
+
+    for(i = 0; i < n; i++)
+        printf("P%d ", safeSeq[i]);
+
+    printf("\n");
+
+    return 0;
+}
+
+
+
+
+
+5.
+Memory Management
+Write a C program to simulate Page Replacement using LRU algorithm and display the
+number of page faults.
+
+#include <stdio.h>
+
+int findLRU(int time[], int n)
+{
+    int i, minimum = time[0], pos = 0;
+
+    for(i = 1; i < n; i++)
+    {
+        if(time[i] < minimum)
+        {
+            minimum = time[i];
+            pos = i;
+        }
+    }
+    return pos;
+}
+
+int main()
+{
+    int frames[10], pages[30], time[10];
+    int n, f, i, j, pos, faults = 0, counter = 0, flag1, flag2;
+
+    printf("Enter number of pages: ");
+    scanf("%d", &n);
+
+    printf("Enter page reference string:\n");
+    for(i = 0; i < n; i++)
+        scanf("%d", &pages[i]);
+
+    printf("Enter number of frames: ");
+    scanf("%d", &f);
+
+    for(i = 0; i < f; i++)
+        frames[i] = -1;
+
+    printf("\nPage Replacement Process:\n");
+
+    for(i = 0; i < n; i++)
+    {
+        flag1 = flag2 = 0;
+
+        // Check if page already present
+        for(j = 0; j < f; j++)
+        {
+            if(frames[j] == pages[i])
+            {
+                counter++;
+                time[j] = counter;
+                flag1 = flag2 = 1;
+                break;
+            }
+        }
+
+        // Empty frame available
+        if(flag1 == 0)
+        {
+            for(j = 0; j < f; j++)
+            {
+                if(frames[j] == -1)
+                {
+                    counter++;
+                    faults++;
+                    frames[j] = pages[i];
+                    time[j] = counter;
+                    flag2 = 1;
+                    break;
+                }
+            }
+        }
+
+        // Replace using LRU
+        if(flag2 == 0)
+        {
+            pos = findLRU(time, f);
+            counter++;
+            faults++;
+            frames[pos] = pages[i];
+            time[pos] = counter;
+        }
+
+        // Display frames
+        for(j = 0; j < f; j++)
+        {
+            if(frames[j] != -1)
+                printf("%d ", frames[j]);
+            else
+                printf("- ");
+        }
+        printf("\n");
+    }
+
+    printf("\nTotal Page Faults = %d\n", faults);
+
+    return 0;
+}
+
+
+
+
+6.
+Synchronization
+Write a program using semaphores to solve the Producer Consumer problem using
+bounded buffer.
+
+#include <stdio.h>
+#include <pthread.h>
+#include <semaphore.h>
+#include <unistd.h>
+
+#define BUFFER_SIZE 5
+
+int buffer[BUFFER_SIZE];
+int in = 0, out = 0;
+
+sem_t empty, full;
+pthread_mutex_t mutex;
+
+// Producer Function
+void *producer(void *arg)
+{
+    int item, i;
+
+    for(i = 0; i < 10; i++)
+    {
+        item = i + 1;     // produce item
+
+        sem_wait(&empty);           // wait if buffer full
+        pthread_mutex_lock(&mutex);
+
+        // Add item to buffer
+        buffer[in] = item;
+        printf("Producer produced: %d\n", item);
+        in = (in + 1) % BUFFER_SIZE;
+
+        pthread_mutex_unlock(&mutex);
+        sem_post(&full);            // increase full count
+
+        sleep(1);
+    }
+}
+
+// Consumer Function
+void *consumer(void *arg)
+{
+    int item, i;
+
+    for(i = 0; i < 10; i++)
+    {
+        sem_wait(&full);            // wait if buffer empty
+        pthread_mutex_lock(&mutex);
+
+        // Remove item from buffer
+        item = buffer[out];
+        printf("Consumer consumed: %d\n", item);
+        out = (out + 1) % BUFFER_SIZE;
+
+        pthread_mutex_unlock(&mutex);
+        sem_post(&empty);           // increase empty count
+
+        sleep(2);
+    }
+}
+
+int main()
+{
+    pthread_t prod, cons;
+
+    // Initialize semaphores
+    sem_init(&empty, 0, BUFFER_SIZE);
+    sem_init(&full, 0, 0);
+    pthread_mutex_init(&mutex, NULL);
+
+    // Create threads
+    pthread_create(&prod, NULL, producer, NULL);
+    pthread_create(&cons, NULL, consumer, NULL);
+
+    // Wait for threads
+    pthread_join(prod, NULL);
+    pthread_join(cons, NULL);
+
+    // Destroy semaphores
+    sem_destroy(&empty);
+    sem_destroy(&full);
+    pthread_mutex_destroy(&mutex);
+
+    return 0;
+}
+
+
+
+
+File Management
+
+Write a C program to demonstrate file creation, writing, reading, and closing using system
+calls.
+
+
+#include <stdio.h>
+#include <fcntl.h>
+#include <unistd.h>
+#include <string.h>
+
+int main()
+{
+    int fd;
+    char writeData[] = "Hello, this is File System Call Demo";
+    char readData[100];
+
+    // 1. Create and Open File
+    fd = open("demo.txt", O_CREAT | O_RDWR, 0644);
+
+    if(fd < 0)
+    {
+        printf("File creation failed\n");
+        return 1;
+    }
+
+    printf("File created successfully\n");
+
+    // 2. Write to File
+    write(fd, writeData, strlen(writeData));
+    printf("Data written to file\n");
+
+    // Move file pointer to beginning
+    lseek(fd, 0, SEEK_SET);
+
+    // 3. Read from File
+    read(fd, readData, sizeof(readData));
+    printf("Data read from file: %s\n", readData);
+
+    // 4. Close File
+    close(fd);
+    printf("File closed successfully\n");
+
+    return 0;
+}
+
+
+
+
+Q8. Shell Scripting   File Handling
+Write a shell script that:
+? Accepts a filename as input
+? Checks whether the file exists
+? If it exists, display number of lines, words, and characters
+? If not, create the file and write sample content into it
+
+
+#!/bin/bash
+
+echo "Enter filename:"
+read fname
+
+# Check if file exists
+if [ -f "$fname" ]
+then
+    echo "File exists"
+
+    echo "Number of lines:"
+    wc -l < "$fname"
+
+    echo "Number of words:"
+    wc -w < "$fname"
+
+    echo "Number of characters:"
+    wc -c < "$fname"
+
+else
+    echo "File does not exist"
+    echo "Creating file..."
+
+    cat > "$fname" << EOF
+This is sample file.
+Created by shell script.
+Used for OS practical exam.
+EOF
+
+    echo "File created with sample content."
+fi
+
+
+
+
+
+login form
+
+#!/bin/bash
+
+USERNAME="admin"
+PASSWORD="12345"
+
+attempt=1
+max=3
+
+while [ $attempt -le $max ]
+do
+    echo "----- LOGIN FORM -----"
+
+    echo -n "Enter Username: "
+    read user
+
+    echo -n "Enter Password: "
+    read -s pass
+    echo ""
+
+    if [ "$user" == "$USERNAME" ] && [ "$pass" == "$PASSWORD" ]
+    then
+        echo "Login Successful ??"
+        exit 0
+    else
+        echo "Invalid Username or Password"
+        attempt=$((attempt + 1))
+        echo "Attempts left: $((max - attempt + 1))"
+    fi
+done
+
+echo "Too many failed attempts. Access Denied!"
+
+
+
+Linux Commands &amp; Permissions
+Write a shell script to:
+? Create a directory
+? Create 3 files inside it
+? Assign read, write, and execute permissions appropriately
+? Display file permissions using ls -l
+
+
+#!/bin/bash
+
+# 1. Create Directory
+echo "Creating directory 'mydir'"
+mkdir mydir
+
+# 2. Create 3 files inside it
+echo "Creating files..."
+touch mydir/file1.txt
+touch mydir/file2.txt
+touch mydir/file3.txt
+
+# 3. Assign Permissions
+# file1 ? read only
+chmod 400 mydir/file1.txt
+
+# file2 ? read + write
+chmod 600 mydir/file2.txt
+
+# file3 ? read + write + execute
+chmod 700 mydir/file3.txt
+
+echo "Permissions assigned"
+
+# 4. Display permissions
+echo "Displaying file permissions:"
+ls -l mydir
+
+
+
+
+
+Signals &amp; Process Control
+Write a C program to handle SIGINT signal using signal handling and display a custom
+message when Ctrl+C is pressed.
+
+
+#include <stdio.h>
+#include <signal.h>
+#include <unistd.h>
+
+// Signal handler function
+void handle_sigint(int sig)
+{
+    printf("\nCustom Message: You pressed Ctrl+C (SIGINT received)\n");
+}
+
+int main()
+{
+    // Register signal handler
+    signal(SIGINT, handle_sigint);
+
+    while(1)
+    {
+        printf("Program running... Press Ctrl+C to trigger signal\n");
+        sleep(2);
+    }
+
+    return 0;
+}
+
+
+
+==================================================
+SDM
+
+
+Git Version Control
+Demonstrate the following Git operations using commands:
+? Initialize repository
+? Create a branch
+? Commit changes
+? Merge branches
+
+
+
+Git Version Control   Commands Demonstration
+1. Initialize Repository
+git init
+
+
+Explanation:
+
+Creates a new empty Git repository
+
+A hidden .git folder is created
+
+Enables version control in current directory
+
+2. Create a File & Add to Staging
+echo "First file" > demo.txt
+git add demo.txt
+
+
+Explanation:
+
+git add moves file to staging area
+
+3. Commit Changes
+git commit -m "Initial commit"
+
+
+Explanation:
+
+Saves snapshot to local repository
+
+-m ? commit message
+
+4. Create a Branch
+git branch feature
+
+
+OR create and switch
+
+git checkout -b feature
+
+
+Explanation:
+
+Creates new branch named feature
+
+Allows parallel development
+
+5. Make Changes in Branch
+echo "New feature code" >> demo.txt
+git add demo.txt
+git commit -m "Feature added"
+
+6. Switch to Main Branch
+git checkout master
+
+
+(or)
+
+git checkout main
+
+7. Merge Branches
+git merge feature
+
+
+Explanation:
+
+Combines feature branch into master
+
+Integrates new changes
+
+8. View Log (Optional)
+git log --oneline
+
+
+
+DevOps   CI/CD Pipeline
+Design a basic CI/CD pipeline flow using Jenkins, Git, and Docker. Mention stages
+involved.
+
+
+
+. Pipeline Flow Diagram (Concept)
+Developer ? Git Repository ? Jenkins ? Build ? Test ? Docker Image ? Deploy
+
+2. Stages of CI/CD Pipeline
+1) Code Stage   Git
+
+Developer writes code
+
+Push to GitHub/GitLab
+
+Version control maintained
+
+Commands
+
+git add .
+git commit -m "update"
+git push origin main
+
+2) Continuous Integration   Jenkins
+
+Jenkins detects Git changes (Webhook/Polling)
+
+Triggers automatic build
+
+Jenkins Tasks
+
+Pull latest code
+
+Compile project
+
+Run unit tests
+
+3) Build Stage
+
+Build application using Maven/Gradle
+
+Example:
+
+mvn clean package
+
+4) Test Stage
+
+Execute automated tests
+
+Code quality check
+
+Fail pipeline if tests fail
+
+Tools: JUnit, SonarQube
+
+5) Docker Image Creation
+
+Create container image
+
+Dockerfile Example
+
+FROM openjdk:11
+COPY target/app.jar app.jar
+ENTRYPOINT ["java","-jar","app.jar"]
+
+
+Build Image
+
+docker build -t studentapp .
+
+6) Deployment Stage
+
+Push image to Docker Hub
+
+Deploy to server/Kubernetes
+
+docker run -d -p 8080:8080 studentapp
+
+3. Jenkins Pipeline Script (Sample)
+pipeline {
+  agent any
+
+  stages {
+
+    stage('Checkout') {
+      steps {
+        git 'https://github.com/repo.git'
+      }
+    }
+
+    stage('Build') {
+      steps {
+        sh 'mvn package'
+      }
+    }
+
+    stage('Test') {
+      steps {
+        sh 'mvn test'
+      }
+    }
+
+    stage('Docker Build') {
+      steps {
+        sh 'docker build -t app .'
+      }
+    }
+
+    stage('Deploy') {
+      steps {
+        sh 'docker run -d -p 8080:8080 app'
+      }
+    }
+  }
+}
+
+
+
+
+
+Selenium Automation   E-Commerce
+Write a Selenium WebDriver test script to automate the following for an E-commerce
+website:
+? Open website
+? Login with valid credentials
+? Search a product
+? Add product to cart
+
+
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.chrome.ChromeDriver;
+
+public class EcommerceTest {
+
+    public static void main(String[] args) throws InterruptedException {
+
+        // 1. Set driver path
+        System.setProperty("webdriver.chrome.driver",
+                "C:\\drivers\\chromedriver.exe");
+
+        WebDriver driver = new ChromeDriver();
+
+        // 2. Open website
+        driver.get("https://example-ecommerce.com");
+        driver.manage().window().maximize();
+
+        // 3. Click on Login link
+        driver.findElement(By.linkText("Login")).click();
+
+        // 4. Enter Username
+        driver.findElement(By.id("username"))
+              .sendKeys("testuser");
+
+        // 5. Enter Password
+        driver.findElement(By.id("password"))
+              .sendKeys("test123");
+
+        // 6. Click Login Button
+        driver.findElement(By.id("loginBtn")).click();
+
+        Thread.sleep(2000);
+
+        // 7. Search Product
+        WebElement search =
+            driver.findElement(By.name("search"));
+
+        search.sendKeys("laptop");
+        search.submit();
+
+        Thread.sleep(2000);
+
+        // 8. Select Product
+        driver.findElement(By.xpath("//a[contains(text(),'Laptop')]"))
+              .click();
+
+        // 9. Add to Cart
+        driver.findElement(By.id("addToCart"))
+              .click();
+
+        System.out.println("Product added to cart successfully");
+
+        // 10. Close browser
+        driver.quit();
+    }
+}
+
+
+
+
+Selenium Automation   E-Commerce
+Write Selenium test cases for:
+? Invalid login
+? Product search
+? Checkout page validation
+for an Online Shopping Website.
+
+
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.chrome.ChromeDriver;
+
+public class EcommerceTest {
+
+    public static void main(String[] args) throws InterruptedException {
+
+        // 1. Set driver path
+        System.setProperty("webdriver.chrome.driver",
+                "C:\\drivers\\chromedriver.exe");
+
+        WebDriver driver = new ChromeDriver();
+
+        // 2. Open website
+        driver.get("https://example-ecommerce.com");
+        driver.manage().window().maximize();
+
+        // 3. Click on Login link
+        driver.findElement(By.linkText("Login")).click();
+
+        // 4. Enter Username
+        driver.findElement(By.id("username"))
+              .sendKeys("testuser");
+
+        // 5. Enter Password
+        driver.findElement(By.id("password"))
+              .sendKeys("test123");
+
+        // 6. Click Login Button
+        driver.findElement(By.id("loginBtn")).click();
+
+        Thread.sleep(2000);
+
+        // 7. Search Product
+        WebElement search =
+            driver.findElement(By.name("search"));
+
+        search.sendKeys("laptop");
+        search.submit();
+
+        Thread.sleep(2000);
+
+        // 8. Select Product
+        driver.findElement(By.xpath("//a[contains(text(),'Laptop')]"))
+              .click();
+
+        // 9. Add to Cart
+        driver.findElement(By.id("addToCart"))
+              .click();
+
+        System.out.println("Product added to cart successfully");
+
+        // 10. Close browser
+        driver.quit();
+    }
+}
+
+
+
+
+Docker &amp; Containerization
+Create a Dockerfile to containerize a simple web application and explain the steps involved
+in building and running the container.
+
+
+Sample Application   app.js
+const express = require('express');
+const app = express();
+
+app.get('/', (req, res) => {
+  res.send("Hello from Docker Container");
+});
+
+app.listen(3000, () => {
+  console.log("App running on port 3000");
+});
+
+
+
+package.json
+{
+  "name": "webapp",
+  "version": "1.0",
+  "main": "app.js",
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}
+
+
+
+Dockerfile
+# Base Image
+FROM node:16
+
+# Set working directory
+WORKDIR /app
+
+# Copy files
+COPY package.json .
+
+# Install dependencies
+RUN npm install
+
+# Copy application code
+COPY . .
+
+# Expose port
+EXPOSE 3000
+
+# Run application
+CMD ["node", "app.js"]
+
+
+
+Steps to Build & Run
+Step 1   Build Image
+docker build -t webapp .
+
+
+
+Run Container
+docker run -d -p 3000:3000 webapp
+
+
+Access App
+
+Open browser:
+
+http://localhost:3000
+
+
+
+Jira / Agile Tool Usage
+Demonstrate how to:
+? Create an issue
+? Assign it to a sprint
+? Track progress using Jira

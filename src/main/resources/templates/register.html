@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Register</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- BOOTSTRAP -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <!-- JS -->
+    <script src="/js/location.js"></script>
+    <script src="/js/captcha.js"></script>
+
+    <!-- CUSTOM STYLE -->
+    <style>
+    html, body {
+    height: 100%;
+    overflow: hidden;   /*stops page scroll completely */
+}
+    
+/* RESET */
+* {
+    box-sizing: border-box;
+}
+
+/* BACKGROUND */
+body {
+    min-height: 100vh;
+    margin: 0;
+    background: url('/images/cdac-bg.jpg') no-repeat center center fixed;
+    background-size: cover;
+    display: flex;
+    justify-content: center;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+}
+
+
+
+
+
+/* AUTH CARD */
+.auth-card {
+    width: 95%;
+    max-width: 650px;      /* ↓ from 760px */
+    padding: 20px;        /* ↓ from 30px */
+    border-radius: 1px;
+    background: rgba(255,255,255,0.96);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+}
+
+
+/* ANIMATION */
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* TITLES */
+.auth-title {
+    font-weight: 600;
+}
+
+.auth-subtitle {
+    font-size: 13px;
+    color: #64748b;
+    margin-bottom: 20px;
+}
+
+/* INPUTS */
+.form-control,
+.form-select {
+    height: 38px;
+    border-radius: 1px;
+    font-size: 14px;
+    border: 1px solid #e2e8f0;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 0.2rem rgba(37,99,235,.25);
+}
+
+/* ERROR TEXT */
+small.text-danger {
+    font-size: 12px;
+}
+
+/* CAPTCHA */
+.captcha-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.captcha-text {
+    background: #f1f5f9;
+    padding: 8px 16px;
+    border-radius: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    user-select: none;
+}
+
+/* REGISTER BUTTON */
+.btn-register {
+    height: 48px;
+    border-radius: 14px;
+    font-weight: 600;
+    font-size: 15px;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    border: none;
+    transition: all 0.25s ease;
+}
+
+.btn-register:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgba(37,99,235,0.45);
+}
+
+/* FOOTER LINK */
+.footer-link a {
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.footer-link a:hover {
+    text-decoration: underline;
+}
+
+/* MOBILE */
+@media (max-width: 576px) {
+    .auth-card {
+        padding: 22px;
+        border-radius: 16px;
+    }
+
+    .captcha-box {
+        flex-wrap: wrap;
+    }
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="auth-card mx-auto" style="max-width: 720px">
+
+
+    <h4 class="text-center auth-title">Create Account</h4>
+
+
+    <!-- ================= REGISTER FORM ================= -->
+    <form th:action="@{/register}"
+          method="post"
+          th:object="${registerDto}"
+          onsubmit="return validateForm()">
+
+        <!-- ROLE -->
+        <select th:field="*{role}"
+                class="form-select mb-3"
+                required
+                onchange="handleRoleChange(this.value)">
+            <option value="">Select Role</option>
+            <option value="STUDENT">Student</option>
+            <!-- <option value="FACULTY">Faculty</option>-->
+        </select>
+
+        <div class="row g-2">
+
+            <div class="col-md-6">
+                <input th:field="*{name}" class="form-control mb-2"
+                       placeholder="👤 Full Name" required>
+            </div>
+
+            <div class="col-md-6">
+                <input th:field="*{email}" id="email"
+                       class="form-control mb-1"
+                       placeholder="📧 Email"
+                       required onblur="validateEmailBlur(this)">
+                <small id="emailError" class="text-danger d-none">Invalid email format</small>
+            </div>
+
+            <div class="col-md-6">
+                <input th:field="*{mobile}" id="mobile"
+                       class="form-control mb-1"
+                       placeholder="📱 Mobile"
+                       required onblur="validateMobileBlur(this)">
+                <small id="mobileError" class="text-danger d-none">Mobile must be 10 digits</small>
+            </div>
+
+            <div class="col-md-6">
+                <input th:field="*{aadhaar}" id="aadhaar"
+                       class="form-control mb-1"
+                       placeholder="🪪 Aadhaar"
+                       required onblur="validateAadhaarBlur(this)">
+                <small id="aadhaarError" class="text-danger d-none">Aadhaar must be 12 digits</small>
+            </div>
+
+            <div class="col-md-6">
+                <input type="date" th:field="*{dob}" id="dob"
+                       class="form-control mb-1"
+                       required onblur="validateDobBlur(this)">
+                <small id="dobError" class="text-danger d-none">DOB cannot be future</small>
+            </div>
+
+            <div class="col-md-6">
+                <input th:field="*{pincode}" id="pincode"
+                       class="form-control mb-1"
+                       placeholder="📍 Pincode"
+                       required onblur="validatePincodeBlur(this)">
+                <small id="pincodeError" class="text-danger d-none">Pincode must be 6 digits</small>
+            </div>
+
+        </div>
+
+        <!-- LOCATION -->
+        <select th:field="*{country}" id="country"
+                class="form-select mb-2"
+                onchange="loadStates()" required></select>
+
+        <select th:field="*{state}" id="state"
+                class="form-select mb-2"
+                onchange="loadCities()" required></select>
+
+        <select th:field="*{city}" id="city"
+                class="form-select mb-3" required></select>
+
+        <!-- PASSWORDS -->
+        <input type="password" th:field="*{password}" id="password"
+               class="form-control mb-1"
+               placeholder="🔒 Password"
+               required onblur="validatePasswordBlur(this)">
+        <small id="passwordError" class="text-danger d-none">
+            8+ chars, upper, lower, number & special char
+        </small>
+
+        <input type="password" th:field="*{confirmPassword}" id="confirmPassword"
+               class="form-control mb-2"
+               placeholder="🔒 Confirm Password"
+               required onblur="validateConfirmPassword()">
+        <small id="confirmPasswordError" class="text-danger d-none">
+            Passwords do not match
+        </small>
+
+        <!-- CAPTCHA -->
+        <div class="captcha-box mb-3">
+            <span id="captchaText" class="captcha-text"></span>
+            <button type="button"
+                    class="btn btn-outline-secondary btn-sm"
+                    onclick="refreshCaptcha()">↻</button>
+            <input th:field="*{captchaToken}"
+                   id="captchaInput"
+                   class="form-control"
+                   placeholder="Captcha"
+                   required>
+        </div>
+
+        <button class="btn btn-register w-100 text-white">
+            Register
+        </button>
+    </form>
+
+    <div class="text-center mt-3 footer-link">
+        <a th:href="@{/login}">Already have an account? Login</a>
+    </div>
+
+    <div th:if="${error}" class="alert alert-danger mt-3 text-center">
+        <span th:text="${error}"></span>
+    </div>
+
+</div>
+
+<!-- SUCCESS MODAL-->
+<div class="modal fade" id="successModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Registration Successful 🎉</h5>
+            </div>
+
+            <div class="modal-body">
+                <p><b>Registration Number:</b> <span th:text="${regNo}"></span></p>
+                <p><b>Name:</b> <span th:text="${name}"></span></p>
+                <p><b>Email:</b> <span th:text="${email}"></span></p>
+                <p><b>Mobile:</b> <span th:text="${mobile}"></span></p>
+            </div>
+
+            <div class="modal-footer">
+                <a th:href="@{/login}" class="btn btn-success">
+                    Go to Login
+                </a>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+function validateEmailBlur(input) {
+    const value = input.value.trim();
+    const error = document.getElementById("emailError");
+
+    const regex =
+        /^[a-zA-Z][a-zA-Z0-9._%+-]*@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+
+    if (!regex.test(value)) {
+        error.classList.remove("d-none");
+        return false;
+    }
+    error.classList.add("d-none");
+    return true;
+}
+</script>
+<script>
+function validateMobileBlur(input) {
+    const value = input.value.trim();
+    const error = document.getElementById("mobileError");
+
+    const regex = /^[6-9]\d{9}$/;
+
+    if (!regex.test(value)) {
+        error.classList.remove("d-none");
+        return false;
+    }
+    error.classList.add("d-none");
+    return true;
+}
+</script>
+<script>
+function validateAadhaarBlur(input) {
+    const value = input.value.trim();
+    const error = document.getElementById("aadhaarError");
+
+    if (!/^\d{12}$/.test(value)) {
+        error.classList.remove("d-none");
+        return false;
+    }
+    error.classList.add("d-none");
+    return true;
+}
+</script>
+<script>
+function validatePincodeBlur(input) {
+    const value = input.value.trim();
+    const error = document.getElementById("pincodeError");
+
+    if (!/^\d{6}$/.test(value)) {
+        error.classList.remove("d-none");
+        return false;
+    }
+    error.classList.add("d-none");
+    return true;
+}
+</script>
+<script>
+function validateDobBlur(input) {
+    const value = input.value;
+    const error = document.getElementById("dobError");
+
+    const selected = new Date(value);
+    const today = new Date();
+    today.setHours(0,0,0,0);
+
+    if (selected >= today) {
+        error.classList.remove("d-none");
+        return false;
+    }
+    error.classList.add("d-none");
+    return true;
+}
+</script>
+<script>
+function validateForm() {
+
+    let valid = true;
+
+    valid = validateEmailBlur(document.getElementById("email")) && valid;
+    valid = validateMobileBlur(document.getElementById("mobile")) && valid;
+    valid = validateAadhaarBlur(document.getElementById("aadhaar")) && valid;
+    valid = validatePincodeBlur(document.getElementById("pincode")) && valid;
+    valid = validateDobBlur(document.getElementById("dob")) && valid;
+
+    if (!valid) {
+        alert("❌ Please correct the highlighted errors.");
+        return false;
+    }
+
+    return validateCaptcha(); // from captcha.js
+}
+</script>
+
+<script>
+generateCaptcha();
+loadCountries();
+</script>
+
+<script th:inline="javascript">
+/*<![CDATA[*/
+let success = '[[${success}]]';
+if (success === 'true') {
+    new bootstrap.Modal(
+        document.getElementById('successModal')
+    ).show();
+}
+/*]]>*/
+</script>
+
+<!-- Bootstrap JS (REQUIRED for modal) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

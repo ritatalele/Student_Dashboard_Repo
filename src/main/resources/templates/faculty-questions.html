@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Faculty Questions</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+
+<div class="container mt-4">
+
+    <h3>Student Questions</h3>
+
+    <table class="table table-bordered mt-3">
+        <thead class="table-dark">
+        <tr>
+            <th>Question</th>
+            <th>Student</th>
+            <th>Answer</th>
+        </tr>
+        </thead>
+
+        <tbody>
+
+        <!-- 🔽 THIS IS WHERE YOUR CODE GOES -->
+        <tr th:each="q : ${questions}">
+
+            <td th:text="${q.question}"></td>
+
+            <td th:text="${q.studentRegNo}"></td>
+
+            <!-- Pending → Show Reply Box -->
+            <td th:if="${q.status == 'PENDING'}">
+                <form th:action="@{/faculty/questions/answer}" method="post">
+                    <input type="hidden" name="questionId"
+                           th:value="${q.questionId}">
+                    <textarea name="answer"
+                              class="form-control mb-2"
+                              rows="2"
+                              required></textarea>
+                    <button class="btn btn-success btn-sm">
+                        Reply
+                    </button>
+                </form>
+            </td>
+
+            <!-- Answered → Show Answer -->
+            <td th:if="${q.status == 'ANSWERED'}"
+                th:text="${q.answer}">
+            </td>
+
+        </tr>
+
+        <tr th:if="${#lists.isEmpty(questions)}">
+            <td colspan="3" class="text-center text-muted">
+                No questions available
+            </td>
+        </tr>
+
+        </tbody>
+    </table>
+<a href="/faculty/dashboard"
+   class="btn btn-secondary">
+Back
+</a>
+</div>
+
+</body>
+</html>

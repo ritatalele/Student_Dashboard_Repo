@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Ask Faculty</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+        body {
+            background: #f1f5f9;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        /* Card */
+        .ask-card {
+            width: 100%;
+            max-width: 520px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            overflow: hidden;
+            background: #fff;
+        }
+
+        /* Header */
+        .ask-card-header {
+            background: linear-gradient(135deg, #2563eb, #1e40af);
+            color: white;
+            padding: 16px 20px;
+        }
+
+        /* Body */
+        .ask-card-body {
+            padding: 22px;
+        }
+
+        label {
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 6px;
+        }
+
+        select,
+        textarea {
+            border-radius: 12px;
+            padding: 10px 14px;
+            font-size: 14px;
+        }
+
+        textarea {
+            resize: none;
+        }
+
+        /* Button */
+        .ask-btn {
+            border-radius: 30px;
+            padding: 10px 24px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .ask-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(37,99,235,0.35);
+        }
+
+        /* Mobile */
+        @media (max-width: 576px) {
+            .ask-card-body {
+                padding: 16px;
+            }
+
+            .ask-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="ask-card">
+
+    <!-- Body -->
+    <div class="ask-card-body">
+        <form th:action="@{/student/question/ask}" method="post">
+
+            <!-- Select Faculty -->
+            <div class="mb-3">
+                <label>Select Faculty</label>
+                <select name="facultyRegNo"
+                        class="form-select"
+                        required>
+                    <option value="" disabled selected>
+                        👨‍🏫 Choose Faculty
+                    </option>
+                    <option th:each="f : ${faculties}"
+                            th:value="${f.registrationNumber}"
+                            th:text="${f.name}">
+                    </option>
+                </select>
+            </div>
+
+            <!-- Question -->
+            <div class="mb-3">
+                <label>Your Question</label>
+                <textarea name="question"
+                          class="form-control"
+                          rows="4"
+                          placeholder="Type your question here..."
+                          required></textarea>
+            </div>
+
+            <!-- Submit -->
+            <button type="submit" class="btn btn-primary ask-btn">
+                🚀 Ask Question
+            </button>
+
+        </form>
+    </div>
+</div>
+
+</body>
+
+</html>

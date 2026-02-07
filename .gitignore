@@ -1,0 +1,25 @@
+# Maven
+/target/
+
+# Node
+/node_modules/
+
+# Eclipse / IDE
+.metadata/
+.project
+.classpath
+.settings/
+
+# IntelliJ
+.idea/
+*.iml
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Env
+.env

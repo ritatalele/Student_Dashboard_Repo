@@ -1,0 +1,23 @@
+SELECT 
+    de.dept_no,
+    COUNT(*) AS sp_emp
+FROM employees e
+JOIN dept_emp de 
+    ON e.emp_no = de.emp_no
+WHERE
+(
+    e.first_name LIKE '%ar%' OR
+    e.first_name LIKE '%ra%' OR
+    e.first_name LIKE '%au%' OR
+    e.first_name LIKE '%ua%' OR
+    e.first_name LIKE '%ur%' OR
+    e.first_name LIKE '%ru%'
+)
+AND e.first_name NOT LIKE '%aur%'
+AND e.first_name NOT LIKE '%aru%'
+AND e.first_name NOT LIKE '%uar%'
+AND e.first_name NOT LIKE '%ura%'
+AND e.first_name NOT LIKE '%rau%'
+AND e.first_name NOT LIKE '%rua%'
+GROUP BY de.dept_no
+ORDER BY de.dept_no;

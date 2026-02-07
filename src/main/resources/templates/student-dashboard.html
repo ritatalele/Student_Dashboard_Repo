@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<title>Student Dashboard</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link rel="stylesheet"
+ href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+
+<style>
+
+/* ================= RESET ================= */
+body {
+    margin: 0;
+    font-family: "Segoe UI", sans-serif;
+    background: #f1f5f9;
+    overflow: hidden;
+}
+
+/* ================= SIDEBAR ================= */
+.sidebar {
+    width: 230px;
+    height: 100vh;
+    position: fixed;
+    background: linear-gradient(180deg, #0f172a, #020617);
+    color: #e5e7eb;
+    box-shadow: 2px 0 10px rgba(0,0,0,0.15);
+}
+
+.sidebar h4 {
+    text-align: center;
+    padding: 18px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar a {
+    display: block;
+    margin: 6px 12px;
+    padding: 12px;
+    border-radius: 8px;
+    color: #cbd5e1;
+    text-decoration: none;
+    transition: all 0.2s;
+}
+
+.sidebar a:hover {
+    background: rgba(255,255,255,0.08);
+    color: white;
+    transform: translateX(4px);
+}
+
+.sidebar a.active {
+    background: linear-gradient(90deg,#2563eb,#1d4ed8);
+    color: white;
+}
+
+.sidebar .logout {
+    color: #f87171;
+}
+
+/* ================= CONTENT ================= */
+.content {
+    margin-left: 240px;
+    padding: 20px;
+    height: 100vh;
+}
+
+/* ================= TOP BAR ================= */
+.topbar {
+    background: white;
+    padding: 14px;
+    border-radius: 10px;
+    margin-bottom: 18px;
+}
+
+/* ================= DASHBOARD GRID ================= */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 20px;
+}
+
+/* ================= CARDS ================= */
+.dash-card {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 18px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.09);
+    border-left: 5px solid #2563eb;
+    transition: transform 0.2s;
+}
+
+.dash-card:hover {
+    transform: translateY(-4px);
+}
+
+.dash-card h5 {
+    font-size: 14px;
+    color: #64748b;
+}
+
+.dash-card h3 {
+    font-size: 30px;
+    margin: 0;
+}
+
+.dash-card.present { border-left-color: #dc3545; }
+.dash-card.total { border-left-color: #f59e0b; }
+.dash-card.status { border-left-color: #6366f1; }
+
+/* ================= PROGRESS ================= */
+.progress-container {
+    height: 8px;
+    background: #e5e7eb;
+    border-radius: 6px;
+    margin-top: 10px;
+}
+
+.progress-bar {
+    height: 100%;
+    border-radius: 6px;
+}
+
+.progress-safe { background: #16a34a; }
+.progress-defaulter { background: #dc2626; }
+
+/* ================= NOTICES ================= */
+.notice-box {
+    background: white;
+    border-radius: 12px;
+    padding: 14px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+    max-height: 260px;
+    overflow-y: auto;
+}
+
+.notice-card {
+    border: 1px solid #e5e7eb;
+    padding: 10px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.notice-card:hover {
+    background: #f8fafc;
+}
+
+/* ================= CALENDAR ================= */
+.calendar-box {
+    background: white;
+    border-radius: 12px;
+    padding: 14px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+}
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7,1fr);
+    gap: 6px;
+    text-align: center;
+}
+
+.day {
+    padding: 6px;
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+.today {
+    background: #2563eb;
+    color: white;
+    font-weight: 600;
+}
+
+.muted { color: #cbd5e1; }
+
+/* ================= QUICK ACTIONS ================= */
+
+.quick-btn {
+    padding: 12px 18px;
+    background: #f8fafc;
+    border-radius: 10px;
+    text-decoration: none;
+    color: #0f172a;
+    font-weight: 500;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    transition: all 0.2s ease;
+}
+
+.quick-btn:hover {
+    background: #2563eb;
+    color: white;
+    transform: translateY(-2px);
+}
+
+/* ================= PERFORMANCE ================= */
+
+.perf-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px dashed #e5e7eb;
+    font-size: 14px;
+}
+
+.perf-item:last-child {
+    border-bottom: none;
+}
+/* ================= UPCOMING DATES ================= */
+
+.upcoming-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.upcoming-list li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    padding: 6px 0;
+    color: #0f172a;
+}
+
+.upcoming-list li:not(:last-child) {
+    border-bottom: 1px dashed #e5e7eb;
+}
+
+/* Small indicator dot */
+.upcoming-list .dot {
+    width: 8px;
+    height: 8px;
+    background: #2563eb;
+    border-radius: 50%;
+}
+#chatbot-btn {
+    position: fixed;
+    bottom: 25px;
+    right: 25px;
+    background: #2563eb;
+    color: white;
+    font-size: 24px;
+    width: 55px;
+    height: 55px;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 55px;
+    cursor: pointer;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+    z-index: 9999;
+}
+
+#chatbot-box {
+    position: fixed;
+    bottom: 90px;
+    right: 25px;
+    width: 360px;
+    height: 450px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+    display: none;
+    z-index: 9999;
+}
+
+.chat-header {
+    background: #2563eb;
+    color: white;
+    padding: 10px;
+    font-weight: bold;
+    display: flex;
+    justify-content: space-between;
+}
+
+#chatbot-box iframe {
+    width: 100%;
+    height: calc(100% - 40px);
+    border: none;
+}
+
+
+</style>
+</head>
+
+<body>
+
+<!-- ================= SIDEBAR ================= -->
+<div class="sidebar">
+    <h4>STUDENT</h4>
+    <a href="/student/dashboard" class="active">🏠 Dashboard</a>
+    <a href="/student/exams">📝 Exams</a>
+    <a href="/student/marks">📊 Marks</a>
+    <a href="/student/question/history">💬 Ask Faculty</a>
+    
+    <a href="/student/documents">📁 Documents</a>
+    <a href="/student/profile">👤 Profile</a>
+    <a href="/logout" class="logout">🚪 Logout</a>
+</div>
+
+<!-- ================= CONTENT ================= -->
+<div class="content">
+
+<div class="topbar">
+    Welcome, <b th:text="${studentName}">Student</b>
+</div>
+
+<div class="dashboard-grid">
+
+<!-- ================= LEFT PANEL ================= -->
+<div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-3">
+        <div class="dash-card">
+            <h5>Attendance</h5>
+            <h3 th:text="${attendancePercentage} + '%'">0%</h3>
+            <div class="progress-container">
+                <div class="progress-bar"
+                     th:style="'width:'+${attendancePercentage}+'%'"
+                     th:classappend="${attendancePercentage>=75}?' progress-safe':' progress-defaulter'"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="dash-card present">
+            <h5>Present Days</h5>
+            <h3 th:text="${presentDays}">0</h3>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="dash-card total">
+            <h5>Total Classes</h5>
+            <h3 th:text="${totalDays}">0</h3>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="dash-card status">
+            <h5>Status</h5>
+            <span th:text="${attendanceStatus}"
+                  th:style="${attendanceStatus=='SAFE'}?'color:#16a34a':'color:#dc2626'"></span>
+        </div>
+    </div>
+</div>
+
+<!-- ================= NOTICES ================= -->
+<div class="notice-box">
+    <h6>📢 New Notices</h6>
+
+    <div th:each="n : ${notices}"
+         th:if="${unreadMap[n.noticeId]}"
+         class="notice-card"
+         th:attr="onclick=|openNoticeModal(${n.noticeId})|">
+        <b th:text="${n.title}"></b>
+    </div>
+
+    <button class="btn btn-sm btn-outline-secondary w-100"
+            onclick="toggleOldNotices()">View older notices ▼</button>
+
+    <div id="oldNotices" style="display:none;">
+        <div th:each="n : ${notices}"
+             th:if="${!unreadMap[n.noticeId]}"
+             class="notice-card"
+             th:attr="onclick=|openNoticeModal(${n.noticeId})|">
+            <b th:text="${n.title}"></b>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mt-3">
+
+    <!-- QUICK ACTIONS -->
+    <div class="col-md-8">
+        <div class="dash-card">
+            <h5 class="mb-3">⚡ Quick Actions</h5>
+
+            <div class="d-flex gap-3 flex-wrap">
+                <a href="/student/marks" class="quick-btn">
+                    📊 View Marks
+                </a>
+
+                <a href="/student/documents" class="quick-btn">
+                    📁 Upload Documents
+                </a>
+
+                <a href="/student/exams" class="quick-btn">
+                    📝 Exams
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- PERFORMANCE SNAPSHOT -->
+    <div class="col-md-4">
+        <div class="dash-card">
+            <h5 class="mb-3">📈 Performance</h5>
+
+            <div class="perf-item">
+                <span>Average</span>
+                <b th:text="${averageMarks} + '%'">71%</b>
+            </div>
+
+            <div class="perf-item">
+                <span>Best Subject</span>
+                <b th:text="${bestSubject}">Operating Systems</b>
+            </div>
+
+            <div class="perf-item">
+                <span>Needs Improvement</span>
+                <b th:text="${weakSubject}">Web Programming</b>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+</div>
+
+<!-- ================= RIGHT PANEL ================= -->
+<div>
+<div class="calendar-box">
+    <h6>📅 Calendar</h6>
+    <div class="calendar-grid" id="calendarGrid"></div>
+</div>
+<!-- UPCOMING IMPORTANT DATES -->
+<div class="calendar-box mt-3">
+
+    <h6 class="calendar-title">⏰ Upcoming Dates</h6>
+
+    <!-- If no dates -->
+    <div th:if="${#lists.isEmpty(upcomingDates)}"
+         class="text-muted small">
+        No upcoming events
+    </div>
+
+    <!-- Dates list -->
+    <ul class="upcoming-list" th:if="${!#lists.isEmpty(upcomingDates)}">
+        <li th:each="d : ${upcomingDates}">
+            <span class="dot"></span>
+            <span th:text="${d}">End Semester Exam – 15 Feb</span>
+        </li>
+    </ul>
+
+</div>
+
+</div>
+
+</div>
+<!-- Chatbot Floating Button -->
+<div id="chatbot-btn" onclick="openChat()">
+    💬ChatBot
+</div>
+
+<!-- Chatbot Window -->
+<div id="chatbot-box">
+    <div class="chat-header">
+        Ask Faculty
+        <span onclick="closeChat()">✖</span>
+    </div>
+
+    <iframe src="/student/question/ask"></iframe>
+</div>
+
+</div>
+
+<!-- ================= JS ================= -->
+<script>
+function toggleOldNotices(){
+    const el=document.getElementById("oldNotices");
+    el.style.display=el.style.display==="none"?"block":"none";
+}
+
+// Auto calendar with today highlight
+const grid=document.getElementById("calendarGrid");
+const today=new Date().getDate();
+for(let i=1;i<=31;i++){
+    const d=document.createElement("div");
+    d.className="day"+(i===today?" today":"");
+    d.innerText=i;
+    grid.appendChild(d);
+}
+</script>
+<script>
+function openChat() {
+    document.getElementById("chatbot-box").style.display = "block";
+}
+
+function closeChat() {
+    document.getElementById("chatbot-box").style.display = "none";
+}
+</script>
+
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+<!-- <!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<title>Student Dashboard</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link rel="stylesheet"
+ href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+
+<style>
+/* SIDEBAR */
+/* ================= SIDEBAR (PROFESSIONAL) ================= */
+
+.sidebar {
+    width: 230px;
+    height: 100vh;
+    position: fixed;
+    left: 0;
+    top: 0;
+    background: linear-gradient(180deg, #0f172a, #020617);
+    color: #e5e7eb;
+    padding-top: 10px;
+    box-shadow: 2px 0 10px rgba(0,0,0,0.15);
+}
+
+/* Sidebar title */
+.sidebar h4 {
+    text-align: center;
+    padding: 16px 10px;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: #f8fafc;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    margin-bottom: 10px;
+}
+
+/* Sidebar links */
+.sidebar a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 18px;
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 14px;
+    border-radius: 8px;
+    margin: 4px 10px;
+    transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+/* Hover effect */
+.sidebar a:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+    transform: translateX(4px);
+}
+
+/* Active link */
+.sidebar a.active {
+    background: linear-gradient(90deg, #2563eb, #1d4ed8);
+    color: white;
+    font-weight: 500;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+}
+
+/* Logout link (danger) */
+.sidebar a.logout {
+    color: #f87171;
+}
+
+.sidebar a.logout:hover {
+    background: rgba(248, 113, 113, 0.15);
+    color: #fecaca;
+}
+
+/* ================= CONTENT SHIFT ================= */
+
+.content {
+    margin-left: 240px;
+    padding: 20px;
+    background: #f1f5f9;
+    min-height: 100vh;
+}
+
+
+/* CONTENT */
+.content {
+    margin-left: 240px;
+    padding: 20px;
+    background: #f1f5f9;
+    min-height: 100vh;
+}
+
+/* TOP BAR */
+.topbar {
+    background: white;
+    padding: 10px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+}
+
+/* CARDS */
+/* ===== DASHBOARD CARDS (PROFESSIONAL) ===== */
+
+.dash-card {
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+    text-align: left;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    border-left: 5px solid #2563eb; /* default blue accent */
+}
+
+.dash-card h5 {
+    font-size: 14px;
+    color: #64748b;
+    margin-bottom: 5px;
+}
+
+.dash-card h3 {
+    font-size: 32px;
+    font-weight: 600;
+    color: #0f172a;
+}
+
+/* Accent variations (SUBTLE) */
+.dash-card.present { border-left-color: #16a34a; }
+.dash-card.total { border-left-color: #f59e0b; }
+.dash-card.status { border-left-color: #6366f1; }
+
+/* Status text */
+.status-safe {
+    color: #16a34a;
+    font-weight: 600;
+}
+
+.status-defaulter {
+    color: #dc2626;
+    font-weight: 600;
+}
+
+
+/* ===== ATTENDANCE PROGRESS BAR ===== */
+
+.progress-container {
+    width: 100%;
+    height: 8px;
+    background: #e5e7eb;
+    border-radius: 5px;
+    margin-top: 10px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    border-radius: 5px;
+    transition: width 0.4s ease;
+}
+
+/* Colors */
+.progress-safe {
+    background-color: #16a34a; /* green */
+}
+
+.progress-defaulter {
+    background-color: #dc2626; /* red */
+}
+
+/* .dash-card {
+    border-radius: 10px;
+    padding: 20px;
+    color: white;
+    text-align: center;
+}
+
+.dash-card h3 {
+    font-size: 32px;
+    margin-top: 10px;
+}
+
+.blue { background: #3b82f6; }
+.green { background: #22c55e; }
+.orange { background: #f97316; }
+.purple { background: #8b5cf6; }
+
+.notice-box {
+    background: white;
+    padding: 15px;
+    border-radius: 8px;
+} */
+
+/* ================= NOTICE STYLES ================= */
+
+.notice-box {
+    background: white;
+    border-radius: 10px;
+    padding: 16px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+}
+
+.notice-card {
+    border: 1px solid #e5e7eb;
+    padding: 12px;
+    border-radius: 8px;
+}
+
+.notice-card:hover {
+    background: #f8fafc;
+}
+
+/* ================= MODAL STYLES ================= */
+
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 2000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.4);
+}
+
+.modal-content {
+    background-color: #fff;
+    margin: 10% auto;
+    padding: 20px;
+    width: 50%;
+    border-radius: 8px;
+}
+
+.close {
+    float: right;
+    font-size: 22px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* Notice hover */
+.notice-card {
+    cursor: pointer;
+}
+
+.notice-card:hover {
+    background-color: #f8fafc;
+}
+
+/* Modal */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 2000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.4);
+}
+
+.modal-content {
+    background-color: #fff;
+    margin: 10% auto;
+    padding: 20px;
+    width: 50%;
+    border-radius: 8px;
+}
+
+.close {
+    float: right;
+    font-size: 22px;
+    cursor: pointer;
+}
+
+body {
+    overflow-x: hidden;
+}
+/* ===== MINI CALENDAR (FIXED GRID) ===== */
+
+.calendar-box {
+    background: white;
+    border-radius: 10px;
+    padding: 14px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    width: 100%;
+}
+
+.calendar-title {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.calendar-header {
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: #475569;
+}
+
+.calendar-grid {
+    display: grid !important;
+    grid-template-columns: repeat(7, 1fr) !important;
+    gap: 6px;
+    text-align: center;
+}
+
+.day-name {
+    font-size: 11px;
+    font-weight: 600;
+    color: #64748b;
+}
+
+.day {
+    font-size: 12px;
+    padding: 6px 0;
+    border-radius: 6px;
+}
+
+.day.today {
+    background: #2563eb;
+    color: white;
+    font-weight: 600;
+}
+
+.day.muted {
+    color: #cbd5e1;
+}
+
+/* ===== DASHBOARD SPACING FIX ===== */
+
+.dashboard-top {
+    margin-bottom: 24px; /* controls gap to exams */
+}
+
+.cards-row {
+    flex: 1;
+}
+
+.calendar-wrapper {
+    width: 300px;
+}
+
+/* Reduce excessive gaps */
+.notice-box {
+    margin-bottom: 20px;
+}
+
+.topbar {
+    margin-bottom: 16px;
+}
+/* ================= LIGHT HOVER ANIMATIONS ================= */
+
+/* Dashboard cards */
+.dash-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dash-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 24px rgba(0,0,0,0.08);
+}
+
+/* Notice cards */
+.notice-card {
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.notice-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(0,0,0,0.06);
+}
+
+/* Calendar box */
+.calendar-box {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.calendar-box:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 22px rgba(0,0,0,0.08);
+}
+
+/* Notice container */
+.notice-box {
+    transition: box-shadow 0.2s ease;
+}
+
+.notice-box:hover {
+    box-shadow: 0 10px 24px rgba(0,0,0,0.07);
+}
+
+/* Buttons (like Start Exam, Upload, etc.) */
+button, .btn {
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+button:hover, .btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+}
+
+/* ===== DASHBOARD HEIGHT CONTROL ===== */
+.content {
+    height: 100vh;
+    overflow: hidden;
+}
+
+/* Top cards tighter */
+.dash-card {
+    padding: 16px;
+}
+
+/* Reduce calendar height */
+.calendar-box {
+    padding: 12px;
+}
+
+/* Notices scroll INSIDE box */
+.notice-box {
+    max-height: 260px;
+    overflow-y: auto;
+}
+
+.notice-box {
+    margin-bottom: 14px;
+}
+
+.topbar {
+    margin-bottom: 12px;
+}
+
+.row.g-3 {
+    --bs-gutter-y: 12px;
+}
+</style>
+</head>
+
+<body>
+
+LEFT SIDEBAR
+<div class="sidebar">
+
+<h4>STUDENT</h4>
+
+<a href="/student/dashboard">🏠 Dashboard</a>
+<a href="/student/exams">📝 Exams</a>
+<a href="/student/marks">📊 Marks</a>
+<a href="/student/documents">📁 Documents</a>
+<a href="/student/profile">👤 Profile</a>
+
+<a href="/logout" class="text-danger">🚪 Logout</a>
+
+</div>
+
+TOP BAR
+<div class="content">
+
+<div class="topbar">
+Welcome,
+<b><span th:text="${studentName}">Student</span></b>
+</div>
+
+DASHBOARD TOP SECTION
+<div class="row g-3">
+
+
+    <div class="d-flex align-items-start justify-content-between">
+
+        LEFT: Cards
+        <div class="cards-row">
+
+            <div class="row g-3">
+
+                <div class="col-md-3">
+                    <div class="dash-card">
+                        <h5>Attendance</h5>
+                        <h3 th:text="${attendancePercentage} + '%'">0%</h3>
+
+                        <div class="progress-container">
+                            <div class="progress-bar"
+                                 th:style="'width:' + ${attendancePercentage} + '%'"
+                                 th:classappend="${attendancePercentage >= 75} ? ' progress-safe' : ' progress-defaulter'">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="dash-card present">
+                        <h5>Present Days</h5>
+                        <h3 th:text="${presentDays}">0</h3>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="dash-card total">
+                        <h5>Total Classes</h5>
+                        <h3 th:text="${totalDays}">0</h3>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="dash-card status">
+                        <h5>Status</h5>
+                        <span th:text="${attendanceStatus}"
+                              th:classappend="${attendanceStatus == 'SAFE'} ? 'status-safe' : 'status-defaulter'">
+                        </span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        RIGHT: Calendar
+        <div class="calendar-wrapper ms-4">
+            <div class="calendar-box">
+                calendar HTML stays SAME
+                <div class="d-flex justify-content-end mb-4">
+    <div class="calendar-box" style="width: 280px;">
+        <h6 class="calendar-title">📅 Calendar</h6>
+
+        <div class="calendar-header">
+            January 2026
+        </div>
+
+        <div class="calendar-grid">
+            <div class="day-name">S</div>
+            <div class="day-name">M</div>
+            <div class="day-name">T</div>
+            <div class="day-name">W</div>
+            <div class="day-name">T</div>
+            <div class="day-name">F</div>
+            <div class="day-name">S</div>
+
+            <div class="day muted">28</div>
+            <div class="day muted">29</div>
+            <div class="day muted">30</div>
+            <div class="day muted">31</div>
+
+            <div class="day">1</div>
+            <div class="day">2</div>
+            <div class="day">3</div>
+            <div class="day">4</div>
+            <div class="day">5</div>
+            <div class="day">6</div>
+            <div class="day">7</div>
+            <div class="day">8</div>
+            <div class="day">9</div>
+            <div class="day">10</div>
+            <div class="day">11</div>
+            <div class="day">12</div>
+            <div class="day">13</div>
+            <div class="day">14</div>
+            <div class="day">15</div>
+            <div class="day today">16</div>
+            <div class="day">17</div>
+            <div class="day">18</div>
+            <div class="day">19</div>
+            <div class="day">20</div>
+            <div class="day">21</div>
+            <div class="day">22</div>
+            <div class="day">23</div>
+            <div class="day">24</div>
+            <div class="day">25</div>
+            <div class="day">26</div>
+            <div class="day">27</div>
+            <div class="day">28</div>
+            <div class="day">29</div>
+            <div class="day">30</div>
+            <div class="day">31</div>
+        </div>
+    </div>
+</div>
+                
+            </div>
+        </div>
+
+    </div>
+</div>
+
+MINI CALENDAR (RIGHT ALIGNED, SAFE)
+
+
+EXAM CARD
+<div class="notice-box mb-4">
+<h5>📝 Online Exam</h5>
+
+<a th:href="@{/student/exams/{id}(id=${activeExamId})}"
+   class="btn btn-primary mt-2">
+Start Exam
+</a>
+</div>
+
+modified on 26/1
+================= NOTICES =================
+<div class="notice-box mb-4">
+
+    <h5>📢 Latest Notices</h5>
+
+    No notices message
+    <div th:if="${#lists.isEmpty(notices)}">
+        No notices available
+    </div>
+
+    <!-- Notice list
+    <div th:each="n : ${notices}"
+         class="border p-2 mb-2 rounded notice-card"
+         th:attr="onclick=|openNoticeModal(${n.noticeId})|"> -->
+<!--          
+         NEW NOTICES
+<div th:each="n : ${notices}"
+     th:if="${unreadMap[n.noticeId]}"
+     class="border p-2 mb-2 rounded notice-card"
+     th:attr="onclick=|openNoticeModal(${n.noticeId})|">
+     
+     <button class="btn btn-sm btn-outline-secondary w-100 mt-2"
+        onclick="toggleOldNotices()">
+    View older notices ▼
+</button>
+
+<div id="oldNotices" style="display:none;">
+    <div th:each="n : ${notices}"
+         th:if="${!unreadMap[n.noticeId]}"
+         class="border p-2 mt-2 rounded notice-card"
+         th:attr="onclick=|openNoticeModal(${n.noticeId})|">
+        <b th:text="${n.title}"></b>
+    </div>
+</div>
+     
+         
+
+        Title + NEW badge
+        <div class="d-flex justify-content-between align-items-center">
+            <b th:text="${n.title}"></b>
+
+            <span class="badge bg-danger"
+                  th:if="${unreadMap[n.noticeId]}">
+                NEW
+            </span>
+        </div>
+
+        Category + Date
+        <div class="mb-1">
+            <span class="badge bg-secondary"
+                  th:text="${n.category}">
+            </span>
+
+            <small class="text-muted ms-2"
+                   th:text="${#temporals.format(n.createdAt, 'dd MMM yyyy')}">
+            </small>
+        </div>
+
+        Hidden description (used in modal)
+        <p th:id="'desc-' + ${n.noticeId}"
+           th:text="${n.description}"
+           style="display:none;">
+        </p>
+
+        Created by
+        <small class="text-muted">
+            By <span th:text="${n.createdBy}"></span>
+        </small>
+
+    </div>
+</div>
+=============== END NOTICES ===============
+
+Modal added on 26/1 MODAL
+<div id="noticeModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeNoticeModal()">&times;</span>
+        <h4 id="modalTitle"></h4>
+        <p id="modalDescription"></p>
+    </div>
+</div>
+
+
+
+UPCOMING DATES
+<div class="notice-box">
+
+<h5>📅 Upcoming Dates</h5>
+
+<ul>
+<li th:each="d : ${upcomingDates}" th:text="${d}"></li>
+</ul>
+
+</div>
+
+</div>
+<script>
+function toggleOldNotices() {
+    const box = document.getElementById('oldNotices');
+    box.style.display = box.style.display === 'none' ? 'block' : 'none';
+}
+</script>
+<script>
+    const today = new Date().getDate();
+
+    document.querySelectorAll('.day').forEach(d => {
+        if (d.dataset.day == today) {
+            d.classList.add('today');
+        }
+    });
+</script>
+script tag added on 26/1
+<script th:src="@{/js/notice.js}"></script>
+
+</body>
+</html>
+ --> -->
